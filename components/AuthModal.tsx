@@ -491,26 +491,26 @@ const AuthModal: React.FC<AuthModalProps> = ({ onNavigate, onLogin }) => {
                     Team:{' '}
                     <button
                       type="button"
-                      onClick={() => handleAutofillRoleEmail('admin@atozenius.com')}
+                      onClick={() => handleAutofillRoleEmail('name.admin@atozenius.com')}
                       className="font-mono text-brand-dark/75 hover:text-brand-accent underline decoration-brand-dark/20"
                     >
-                      admin@atozenius.com
+                      name.admin@atozenius.com
                     </button>{' '}
                     ·{' '}
                     <button
                       type="button"
-                      onClick={() => handleAutofillRoleEmail('mentor@atozenius.in')}
+                      onClick={() => handleAutofillRoleEmail('name.mentor@atozenius.com')}
                       className="font-mono text-brand-dark/75 hover:text-brand-accent underline decoration-brand-dark/20"
                     >
-                      mentor@atozenius.in
+                      name.mentor@atozenius.com
                     </button>{' '}
                     ·{' '}
                     <button
                       type="button"
-                      onClick={() => handleAutofillRoleEmail('staff@atozenius.com')}
+                      onClick={() => handleAutofillRoleEmail('name.staff@atozenius.com')}
                       className="font-mono text-brand-dark/75 hover:text-brand-accent underline decoration-brand-dark/20"
                     >
-                      staff@atozenius.com
+                      name.staff@atozenius.com
                     </button>
                   </span>
                 </div>

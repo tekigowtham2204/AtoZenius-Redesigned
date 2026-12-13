@@ -1266,46 +1266,40 @@ export function detectRoleFromEmail(
     };
   }
 
-  // 2. Admin / Founder / Owner detection
-  if (/^(admin|founder|owner)/.test(local)) {
+  const extractName = (roleTokens: string[], fallback: string): string => {
+    const pattern = new RegExp(`(?:^|\\.)(${roleTokens.join('|')})$`);
+    const stripped = local.replace(pattern, '').replace(/[._-]+/g, ' ').trim();
+    if (!stripped) return fallback;
+    return stripped.replace(/\b\w/g, (c) => c.toUpperCase());
+  };
+
+  // 2. Admin / Founder / Owner detection (admin@... or name.admin@atozenius.com)
+  if (/^(admin|founder|owner)/.test(local) || /\.(admin|founder|owner)$/.test(local)) {
     return {
       role: 'admin',
       trackId: fallbackTrackId || 'ai-full-stack',
-      suggestedName: 'AtoZenius Founder',
+      suggestedName: extractName(['admin', 'founder', 'owner'], 'AtoZenius Founder'),
       title: 'Founder & Owner',
       permissions: getDefaultPermissionsForRole('admin'),
     };
   }
 
-  // 3. Manager detection
-  if (/^manager/.test(local)) {
+  // 3. Manager detection (manager@... or name.manager@atozenius.com)
+  if (/^manager/.test(local) || /\.manager$/.test(local)) {
     return {
       role: 'manager',
       trackId: fallbackTrackId || 'ai-full-stack',
-      suggestedName: 'Operations Manager',
+      suggestedName: extractName(['manager'], 'Operations Manager'),
       title: 'Center Manager',
       permissions: getDefaultPermissionsForRole('manager'),
     };
   }
 
-  // 4. Staff detection: @atozenius.com or staff/ops/admissions/placement prefix
-  if (
-    domain === 'atozenius.com' ||
-    /^(staff|ops|admissions|placement)/.test(local)
-  ) {
-    return {
-      role: 'staff',
-      trackId: fallbackTrackId || 'ai-full-stack',
-      suggestedName: 'AtoZenius Operations Team',
-      title: 'Admissions & Ops Counselor',
-      permissions: getDefaultPermissionsForRole('staff'),
-    };
-  }
-
-  // 5. Mentor detection: mentor/faculty prefix or faculty email domain or known mentor names
+  // 4. Mentor detection: mentor/faculty prefix or .mentor suffix or faculty email domain or known mentor names
   if (
     domain === 'faculty.atozenius.in' ||
-    /^(mentor|faculty|sairam|durga|turpati|ananya|aditya)/.test(local)
+    /^(mentor|faculty|sairam|durga|turpati|ananya|aditya)/.test(local) ||
+    /\.(mentor|faculty)$/.test(local)
   ) {
     if (local.includes('sairam')) {
       return {
@@ -1328,9 +1322,27 @@ export function detectRoleFromEmail(
     return {
       role: 'mentor',
       trackId: local.includes('durga') ? 'ai-full-stack' : fallbackTrackId || 'ai-full-stack',
-      suggestedName: 'Turpati Durga Prasad',
+      suggestedName: extractName(['mentor', 'faculty'], 'Turpati Durga Prasad'),
       title: 'Full-Stack & Systems Mentor',
       permissions: getDefaultPermissionsForRole('mentor'),
+    };
+  }
+
+  // 5. Staff detection: @atozenius.com or staff/ops/admissions/placement prefix/suffix
+  if (
+    domain === 'atozenius.com' ||
+    /^(staff|ops|admissions|placement)/.test(local) ||
+    /\.(staff|ops|admissions|placement)$/.test(local)
+  ) {
+    return {
+      role: 'staff',
+      trackId: fallbackTrackId || 'ai-full-stack',
+      suggestedName: extractName(
+        ['staff', 'ops', 'admissions', 'placement'],
+        'AtoZenius Operations Team'
+      ),
+      title: 'Admissions & Ops Counselor',
+      permissions: getDefaultPermissionsForRole('staff'),
     };
   }
 
